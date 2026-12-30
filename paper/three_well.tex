@@ -1,0 +1,439 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\qc}{\mathrm{qc}}
+\newcommand{\pc}{\mathrm{pc}}
+\newcommand{\lc}{\mathrm{lc}}
+\newcommand{\rc}{\mathrm{rc}}
+\newcommand{\T}{\mathsf T}
+\DeclareMathOperator{\cof}{cof}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\linspan}{span}
+\setlist[itemize]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=2.4em,itemsep=2pt,topsep=3pt}
+
+\title{The quasiconvex and polyconvex hulls of the three\\ cubic-to-tetragonal wells are different}
+\author{Siyuan Song\\[2pt]
+\small Providence, RI 02906, USA\\
+\small\href{mailto:songsiyuanxjtu@gmail.com}{\texttt{songsiyuanxjtu@gmail.com}}}
+\date{}
+\begin{document}\maketitle
+
+\begin{abstract}
+Let $K=\bigcup_{k=1}^3 SO(3)U_k$ be the set of zero-energy deformation gradients of the three martensitic variants in a cubic-to-tetragonal transformation, where $U_1=\diag(\eta_3,\eta_1,\eta_1)$ and $U_2,U_3$ are obtained by permuting the axes. We prove that for all lattice parameters $\eta_1,\eta_3>0$ with $\eta_1\neq\eta_3$ the quasiconvex hull $K^{\qc}$ is strictly smaller than the polyconvex hull $K^{\pc}$. This decides, for this transformation, a question that Ball left open in 2002, and it disproves a conjectured formula for $K^{\qc}$. For the four wells at the transformation temperature the same holds if the transformation changes volume. The proof is computer-assisted. A boundary point of $K^{\pc}$ is chosen so that every measure representing it is carried by a single matrix and two circles of matrices; a projection to $2\times2$ matrices and the zero--one law of Astala and Faraco then show that it is not in $K^{\qc}$. The construction is verified in ball arithmetic for all values of $\eta_3/\eta_1$, including the limits $0$, $1$ and $\infty$, which need separate arguments. The theorem has also been proved in Lean, with the zero--one law as the only assumption. An explicit description of $K^{\qc}$ is not obtained.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+In the theory of Ball and James (see \cite[Chapter 1]{Dolzmann}), the quasiconvex hull $K^{\qc}$ of the set $K$ of zero-energy gradients describes the average deformation gradients that a martensitic crystal below its transformation temperature can reach with arbitrarily small energy, for affine boundary conditions and under the usual growth assumptions. For the cubic-to-tetragonal transformation
+\begin{equation}\label{K}
+K=\bigcup_{k=1}^{3}SO(3)U_k,\qquad U_k=\eta_1 I+(\eta_3-\eta_1)\,e_k\otimes e_k,\qquad \eta_1,\eta_3>0 .
+\end{equation}
+For two of the three wells the hull is known and equals the polyconvex hull \cite[Theorem 2.6.1]{Dolzmann}. For all three wells no formula is known; this is stated in \cite[Section 7.5]{Dolzmann} and again in the recent paper \cite{BG}. Ball \cite[Problem 16]{Ball2002} asks for the hull, reports that Friesecke had announced a computation of $K^{\pc}$, and adds that ``whether in general $K(\theta)^{\pc}=K(\theta)^{\qc}$ is unknown''. We answer the last question for this transformation.
+
+\begin{theorem}\label{main}
+Let $\eta_1,\eta_3>0$ and $\eta_1\ne\eta_3$. Then $K^{\qc}\subsetneq K^{\pc}$ for the set $K$ in \eqref{K}.
+\end{theorem}
+
+The proof is computer-assisted: finitely many inequalities are verified with rigorous error bounds. Theorem \ref{main} and Corollaries \ref{cor:M} and \ref{cor:four} have also been proved in Lean, under the only assumption of the zero--one law of Astala and Faraco (Section \ref{sec:lean}). Since $K^{\lc}\subset K^{\rc}\subset K^{\qc}$, the lamination convex and rank-one convex hulls are also strictly smaller than $K^{\pc}$.
+
+\paragraph{Consequences.} Muehlemann \cite[Conjecture~3.1]{Muehlemann} conjectured that $K^{\qc}=K^{\pc}=K^{\lc}=K^*$. Here $K^*$ is an explicit set, defined by the determinant constraint and by inequalities for the polyconvex functions
+\begin{gather*}
+|A(e_1+e_2+e_3)|^2,\qquad |\cof A\,(e_1+e_2+e_3)|^2,\\
+|Ae_1|^2+|\cof A\,e_1|^2,\qquad |A(e_1+e_2)|^2+|\cof A\,(e_1-e_2)|^2
+\end{gather*}
+and their images under the cubic group. No restriction on the lattice parameters is stated. Numerical tests in \cite[Appendix C]{Muehlemann} already gave an indication, described there as inconclusive, that the conjecture may not be true as it stands.
+
+\begin{corollary}\label{cor:M}
+For all $\eta_1\neq\eta_3$ one has $K^{\qc}\neq K^{\pc}$ and $K^{\qc}\neq K^*$. In particular the conjecture is false for all lattice parameters with $\eta_1\ne\eta_3$.
+\end{corollary}
+\begin{proof}
+The first statement is Theorem \ref{main}. The set $K^*$ is defined by $\det A=\det U_1$ and inequalities $g(AP)\le g(U_1)$, where $g$ is one of the four functions and $P$ is in the cubic group. For $\eta_1=1$ every $g$ takes the same value at all matrices $U_lP$, so $K\subset K^*$. For other values of $\eta_1$ this can fail for the last two functions, which are not homogeneous. If $K\subset K^*$, then $K^{\pc}\subset K^*$ since the functions $g$ and $\pm\det$ are polyconvex, and hence $K^{\qc}\subsetneq K^{\pc}\subset K^*$. If $K\not\subset K^*$, then $K^{\qc}\ne K^*$ since $K\subset K^{\qc}$.
+\end{proof}
+
+At the transformation temperature the austenite well $SO(3)$ has the same energy as the martensite wells.
+
+\begin{corollary}\label{cor:four}
+Let $K_4=SO(3)\cup K$ with $\eta_1\ne\eta_3$ and $\eta_1^2\eta_3\neq1$. Then $K_4^{\qc}\subsetneq K_4^{\pc}$.
+\end{corollary}
+\begin{proof}
+Let $F\in K^{\pc}\setminus K^{\qc}$. Then $F\in K_4^{\pc}$. Suppose that $F\in K_4^{\qc}$, and let $\nu$ be a homogeneous gradient Young measure on $K_4$ with centre of mass $F$. The determinant is a null Lagrangian, so with $m=\nu(SO(3))$ we get $m+(1-m)\eta_1^2\eta_3=\det F=\eta_1^2\eta_3$. Hence $m=0$, $\nu$ is supported on $K$, and $F\in K^{\qc}$, a contradiction.
+\end{proof}
+
+\paragraph{Relation to earlier work.} The inclusions between the hulls are standard, and it is known that $K^{\qc}$ and $K^{\pc}$ can differ for sets of this type: for two wells $SO(3)\cup SO(3)H$ without rank-one connections, with $H$ far from the identity, Dolzmann, Kirchheim, M\"uller and \v{S}ver\'ak \cite{DKMS} found nontrivial polyconvex hulls (we have read the abstract of \cite{DKMS} and the account in \cite{Dolzmann}). For the three tetragonal wells, Dolzmann and Kirchheim \cite{DK} proved that the identity is an interior point of the hull relative to $\{\det=1\}$ when $\det U_k=1$. Peigney \cite{Peigney} determined the diagonal matrices in $K^{\qc}$, where the hulls agree, and gave upper and lower bounds in general. The upper bound in \cite[(2.12), (2.18)]{Peigney}, and hence also its explicit form \cite[(4.25), (4.26)]{Peigney}, contains $K^{\pc}$, since it only uses that polyaffine functions commute with averages when the volume fractions of the wells are fixed. The concluding remarks of \cite{Peigney} call this bound likely to be tight; by Theorem \ref{main} it is not.
+In the abstract of a conference talk, Friesecke \cite{Friesecke} computed recoverable strains subject to the unproved conjecture that the two hulls are equal. By Theorem \ref{main} this equality fails for every $\eta_1\neq\eta_3$. We have seen only the abstract, and we make no statement about the predictions given there. We have not found Theorem \ref{main} in the literature.
+
+The projection used in Section \ref{sec:crit} together with the zero--one law of Astala and Faraco \cite{AF} is not new. In \cite{AF} it is used to recover \v{S}ver\'ak's theorem on three matrices. What is needed here is a point of $K^{\pc}$ to which this argument applies.
+
+\paragraph{Idea of the proof.} Identify $SO(3)$ with the unit quaternions up to sign. A polyaffine function restricted to a well is then a quadratic form on $\R^4$. If $F$ lies on the relative boundary of $K^{\pc}$ in $\{\det=\det U_k\}$, there is a polyaffine function $f\le0$ on $K$ with $f(F)=0$, and every polyconvex measure with centre of mass $F$ is supported where $f=0$. On each well this set is given by the kernel of a semidefinite quadratic form. We look for points $F$ for which the kernels have dimensions $1,2,2$. The support is then one matrix $A$ and two circles of matrices. If in addition there are vectors $p,q$ with $p\cdot\cof(A-Y)q>0$ on both circles, then a projection to $2\times2$ matrices sends $A$ to $0$ and all other points of the support to matrices with positive determinant. The zero--one law says that a gradient Young measure has either full mass or no mass at $A$. Both cases are excluded by the length of one column of $F$.
+
+The inequalities among these conditions are strict, and the point $F$ depends on $\eta_3/\eta_1$ through a solution branch of polynomial equations. This allows verification on whole intervals of $\eta_3/\eta_1$. In the limits $\eta_3/\eta_1\to1,\infty,0$ some of the inequalities degenerate, and we show that the next order has the right sign (Sections \ref{sec:one} and \ref{sec:ends}).
+
+\paragraph{Limits.} We do not determine $K^{\qc}$, nor the size of the gap between the hulls. The theorem says that the hulls differ, not that they differ everywhere on the boundary; at diagonal matrices they agree \cite{Peigney}, and the constructions in \cite[Chapter 3]{Muehlemann} indicate that the boundaries of the two hulls also have relatively open pieces in common. Corollary \ref{cor:four} does not cover $\eta_1^2\eta_3=1$.
+
+\section{A criterion}\label{sec:crit}
+
+\subsection{Notation}
+Scaling $K$ by a positive factor scales both hulls, so we divide by $\eta_1$ and set
+\[
+t=\eta_3/\eta_1,\qquad U_k=I+(t-1)e_k\otimes e_k,\qquad \det U_k=t .
+\]
+For a compact set $K$ of matrices \cite[Section 1.1 and Appendix A.1]{Dolzmann}, $K^{\qc}$ is the set of centres of mass of homogeneous gradient Young measures supported on $K$ (generated by sequences bounded in $W^{1,\infty}$), and
+\begin{equation}\label{Kpc}
+K^{\pc}=\Bigl\{\bar X=\!\int\! X\,d\mu:\ \mu \text{ probability measure on }K,\ \int\!\cof X\,d\mu=\cof\bar X,\ \int\!\det X\,d\mu=\det\bar X\Bigr\}.
+\end{equation}
+Gradient Young measures satisfy the same relations for the minors.
+
+For $y=(y_0,a)\in\R\times\R^3$ let $[a]_\times b=a\times b$ and
+\begin{equation}\label{P}
+P(y)=(y_0^2-|a|^2)I+2\,a\otimes a+2y_0[a]_\times .
+\end{equation}
+Then $P(y)=|y|^2R(y)$ with $R(y)\in SO(3)$ for $y\ne0$, every rotation is of this form, and $R(y)=R(z)$ if and only if $y$ and $z$ are parallel. Since $P$ is quadratic, we extend it linearly to symmetric matrices by $P(yy^{\T})=P(y)$. If $f(X)=\alpha:X+\beta:\cof X-c$, then
+\begin{equation}\label{G}
+G_k(y):=|y|^2f(R(y)U_k)=P(y):(\alpha U_k+\beta\cof U_k)-c|y|^2
+\end{equation}
+is a quadratic form on $\R^4$. For a two-dimensional subspace $L\subset\R^4$ we write $R(L)=\{R(y):0\neq y\in L\}$. This is a circle of rotations: there are unit vectors $n,n'$ with $Rn=n'$ for all $R\in R(L)$, and $R(L)$ consists of all rotations with this property.
+
+\subsection{The criterion}
+
+\begin{proposition}\label{crit}
+Let $t\neq1$, let $(i,j,k)$ be a permutation of $(1,2,3)$, and let $L_i,L_j,L_k\subset\R^4$ be subspaces of dimensions $1,2,2$, with $L_i=\R y_i$. Put $A=R(y_i)U_i$. Assume the following.
+\begin{enumerate}[label=(C\arabic*)]
+\item There are positive semidefinite matrices $Z_l$ with range in $L_l$, $l=1,2,3$, and $\sum_l\tr Z_l=1$ such that $M=\sum_lP(Z_l)U_l$ satisfies $\cof M=\sum_lP(Z_l)\cof U_l$ and $\det M=t$.
+\item There is a function $f(X)=\alpha:X+\beta:\cof X-c$ such that $-G_l$ is positive semidefinite with kernel exactly $L_l$ for $l=1,2,3$.
+\item There are $p,q\in\R^3$ with $p\cdot\cof(A-Y)\,q>0$ for all $Y\in R(L_j)U_j\cup R(L_k)U_k$.
+\item $|Me_i|\neq1$ and $|Me_i|\ne t$.
+\end{enumerate}
+Then $M\in K^{\pc}\setminus K^{\qc}$.
+\end{proposition}
+
+\begin{proof}
+\emph{$M\in K^{\pc}$.} Write each $Z_l$ as a sum of matrices $yy^{\T}$ with $y\in L_l$. The measure $\mu$ that gives mass $|y|^2$ to $R(y)U_l$ for each term is a probability measure on $K$ with centre of mass $M$. It satisfies the relation for the cofactor by (C1) and for the determinant since $\det=t$ on $K$ and $\det M=t$.
+
+\emph{Support.} By (C2), $f\le0$ on $K$, and $f=0$ on $K$ exactly on
+\[
+S=\{A\}\cup R(L_j)U_j\cup R(L_k)U_k .
+\]
+The measure $\mu$ is supported on $S$, so $f(M)=\int f\,d\mu=0$. Suppose that $M\in K^{\qc}$, and let $\nu$ be a homogeneous gradient Young measure on $K$ with centre of mass $M$. Then $\int f\,d\nu=f(M)=0$, so $\supp\nu\subset S$.
+
+\emph{Projection.} The vectors $p$, $q$ in (C3) are not zero. Choose a $2\times3$ matrix $P_0$ whose rows have cross product $p$, and a $3\times2$ matrix $Q_0$ whose columns have cross product $q$. By the Cauchy--Binet formula
+\[
+\det(P_0BQ_0)=p\cdot(\cof B)\,q\qquad\text{for all }B\in\R^{3\times3}.
+\]
+Let $\bar\nu$ be the image of $\nu$ under $X\mapsto P_0(X-A)Q_0$. We claim that $\bar\nu$ is a homogeneous gradient Young measure on $\R^{2\times2}$. By the theorem of Kinderlehrer and Pedregal \cite[Theorem A.1.6 and Section 1.1]{Dolzmann} it suffices that $X\mapsto h(P_0XQ_0)$ is quasiconvex whenever $h$ is quasiconvex on $\R^{2\times2}$, translations being harmless. Let $\varphi:\R^3\to\R^3$ be smooth with compact support and let $w\in\R^3$ be transversal to the range of $Q_0$. For fixed $\sigma\in\R$ the map $z\mapsto P_0\varphi(Q_0z+\sigma w)$ on $\R^2$ is smooth with compact support and has gradient $P_0\nabla\varphi(Q_0z+\sigma w)Q_0$. Quasiconvexity of $h$ gives Jensen's inequality for it on each plane, and integration over $\sigma$ gives it for $h(P_0\,\cdot\,Q_0)$.
+
+\emph{Zero--one law.} The support of $\bar\nu$ is contained in the compact image of $S$. The image of $A$ is $0$. On the images of the two circles, which are compact, the determinant is positive by (C3), hence at least some $\delta>0$. So $\supp\bar\nu\subset\{B:|B|^2\le\kappa\det B\}$ for some $\kappa\in[1,\infty)$, where $|B|$ is the Euclidean norm, which is not smaller than the operator norm used in \cite{AF}. Since $\bar\nu$ is generated by a sequence bounded in $W^{1,\infty}$, it is a $W^{1,p}$ gradient Young measure for $p=2>2\kappa/(\kappa+1)$. By \cite[Theorem 1.3]{AF}, $\bar\nu(\{0\})\in\{0,1\}$. Since no other point of $S$ is mapped to $0$, $\nu(\{A\})\in\{0,1\}$.
+
+\emph{Conclusion.} If $\nu(\{A\})=1$, then $M=A$ and $|Me_i|=|U_ie_i|=t$. If $\nu(\{A\})=0$, then $\nu$ is supported on $SO(3)U_j\cup SO(3)U_k$, where $|Xe_i|=1$ and $|\cof X\,e_i|=t$. Therefore $|Me_i|\le1$ and $|\cof M\,e_i|\le t$. Since $Me_i\cdot\cof M\,e_i=\det M=t$, we get $|Me_i|=1$. Both cases contradict (C4).
+\end{proof}
+
+\begin{remark}\label{rem:C4}
+Given (C1), condition (C4) is equivalent to $0<m<1$ for $m=\tr Z_i$. Indeed $|Me_i|\le mt+(1-m)$ and $|\cof M\,e_i|\le m+(1-m)t$, so
+\[
+\frac{t}{m+(1-m)t}\le|Me_i|\le mt+(1-m),
+\]
+and for $0<m<1$ both bounds lie strictly between $1$ and $t$. If $m=0$ or $m=1$, the two bounds coincide and $|Me_i|$ equals $1$ or $t$. The programs check (C4) as it is stated.
+\end{remark}
+
+\subsection{An example}\label{sec:ex}
+For $t=2$ the conditions hold with $(i,j,k)=(1,2,3)$ near the following data (rounded):
+\[
+M\approx\begin{pmatrix}1.262474&0.001277&0.080263\\0.001277&1.260559&0.040131\\0.080263&0.040131&1.263113\end{pmatrix},\qquad
+\begin{aligned}p&\approx(0.96670,\,0.18867,\,-0.17289),\\ q&\approx(0.93967,\,-0.31942,\,0.12243).\end{aligned}
+\]
+The masses of the three wells are $\tr Z_l\approx0.32343,\ 0.34443,\ 0.33214$. Here $|Me_1|^2\approx1.60029$, which is neither $1$ nor $4$. The matrix $M$ was found as follows. We moved from a diagonal matrix in the interior of $K^{\pc}$ in a fixed direction until the boundary was reached, by semidefinite programming in floating-point arithmetic, and polished the result with Newton's method. This search is not part of the proof.
+
+\section{Verification on an interval}\label{sec:int}
+
+\subsection{Equations}
+We take $Z_i=y_iy_i^{\T}$, $Z_j=u_ju_j^{\T}+w_jw_j^{\T}$ and $Z_k=u_ku_k^{\T}+w_kw_k^{\T}$. The unknown is $v=(y_i,u_j,w_j,u_k,w_k)\in\R^{20}$, and (C1) becomes the system
+\begin{equation}\label{E}
+E(v,t)=0:\qquad \cof M=\sum_lP(Z_l)\cof U_l,\quad \det M=t,\quad \sum_l\tr Z_l=1
+\end{equation}
+of $11$ polynomial equations. We prescribe $9$ components of $v$ as affine functions of $t$ (or of the variable that replaces $t$, see Section \ref{sec:boxes}) with given rational coefficients, and solve for the other $11$ components $x$.
+
+\begin{lemma}\label{kraw}
+Let $E(x,s)$ be polynomial on $\R^{n}\times[s_-,s_+]$ with values in $\R^n$, let $s_0\in[s_-,s_+]$, $x_0,d\in\R^n$, $r>0$, and let $Y$ be an $n\times n$ matrix. Put $\xi(s)=x_0+(s-s_0)d$ and $B(s)=\{x:|x-\xi(s)|_\infty\le r\}$. Suppose that for all $s\in[s_-,s_+]$ and all matrices $J$ whose entries lie in the ranges of the entries of $\partial_xE$ over $\{(x,s):x\in B(s)\}$
+\[
+|(YE(\xi(s),s))_a|+r\sum_{b}|(I-YJ)_{ab}|<r,\qquad a=1,\dots,n .
+\]
+Then for each $s$ the equation $E(x,s)=0$ has exactly one solution $x(s)$ in $B(s)$. The matrix $\partial_xE(x(s),s)$ is invertible, and $x(\cdot)$ is continuously differentiable.
+\end{lemma}
+\begin{proof}
+Let $\Phi(x)=x-YE(x,s)$. By the mean value theorem, applied to each component of $E(\cdot,s)$, $\Phi(x)-\Phi(x')=(I-YJ)(x-x')$ for $x,x'\in B(s)$ with a matrix $J$ as in the hypothesis. The hypothesis shows that $\|I-YJ\|_\infty<1$ and that $\Phi$ maps $B(s)$ to itself. So $\Phi$ has exactly one fixed point in $B(s)$, and it lies in the interior. All the matrices $YJ$ are invertible, hence so are $Y$ and $J$, and fixed points of $\Phi$ are zeros of $E$. The last statement is the implicit function theorem together with uniqueness.
+\end{proof}
+
+This is the method of Krawczyk with a moving centre. The quantity $YE(\xi(s),s)$ is enclosed by $YE(x_0,s_0)+(s-s_0)Y\,\tfrac{d}{ds}E(\xi(s),s)$, with the derivative taken over the whole interval. Differentiation of $E(x(s),s)=0$ also gives enclosures of $x'(s)$, which are used in Sections \ref{sec:one} and \ref{sec:ends}.
+
+\subsection{The function \texorpdfstring{$f$}{f}}\label{sec:dual}
+Write $G_l(\cdot,\cdot)$ for the symmetric bilinear form of $G_l$. The conditions $G_l(z,\cdot)=0$ for $z\in L_l$ are linear in $(\alpha,\beta,c)\in\R^{19}$.
+
+\begin{lemma}\label{dual}
+Let $V_i$ be a complement of $L_i$ in $\R^4$, and $V_j$, $V_k$ complements of $L_j$, $L_k$. The conditions $G_l(z,\cdot)=0$, $z\in L_l$, $l=1,2,3$, are equivalent to $18$ linear equations. If the $18\times18$ matrix obtained by fixing one component of $(\alpha,\beta,c)$ to a nonzero value is invertible, then these equations have exactly one solution with this value. If moreover $-G_l$ is positive definite on $V_l$ for $l=1,2,3$, then {\rm(C2)} holds.
+\end{lemma}
+\begin{proof}
+For $L_i=\R y_i$ the condition is tested with a basis of $\R^4$, which gives $4$ equations. For $L_j=\linspan\{u,w\}$ and $V_j=\linspan\{b,b'\}$ it is equivalent to the vanishing of $G_j$ on the pairs $(u,u),(u,w),(w,w),(b,u),(b',u),(b,w),(b',w)$, which gives $7$ equations, and in the same way for $k$. The total is $4+7+7=18$. If $z=z_1+z_2$ with $z_1\in L_l$ and $z_2\in V_l$, then $G_l(z)=G_l(z_2)$, which gives the last statement.
+\end{proof}
+
+The program encloses the $18\times18$ matrix over an interval of $t$ and proves that it is invertible with an approximate inverse. The kernel condition in (C2) therefore holds exactly for the exact solution $v(t)$; it is not a statement about small eigenvalues. Definiteness on $V_l$ is verified with the signs of the pivots in Gaussian elimination.
+
+\subsection{Conditions (C3) and (C4)}
+The function $y\mapsto|y|^2\,p\cdot\cof(A-R(y)U_j)q$ is a quadratic form on $L_j$. In the basis $u_j,w_j$ it is a $2\times2$ matrix, and (C3) on this circle is its positive definiteness. In the same way for $k$. The vectors $p,q$ are fixed rational vectors on each interval, except in the variable $s=1/t$, where $q$ depends on $s$ as described in Section \ref{sec:inf}. Condition (C4) is checked directly.
+
+\subsection{Intervals}\label{sec:boxes}
+A \emph{box} consists of an interval of $t$ and rational data (approximate solution, slope, $p$, $q$, choice of bases). For each box, all conditions of Lemmas \ref{kraw} and \ref{dual} and (C3), (C4) are verified for all $t$ in the interval at once, in ball arithmetic. Then Proposition \ref{crit} gives $K^{\qc}\ne K^{\pc}$ for each of these $t$. Neighbouring boxes need not belong to the same solution branch, since the statement is made for each $t$ separately. Three types of boxes are used.
+\begin{itemize}
+\item \emph{Variable $t$}, for $t$ between $10^{-4}$ and $11$, away from $1$.
+\item \emph{Variable $\eps=t-1$}, for $t$ near $1$, with the scaled quantities of Section \ref{sec:one}.
+\item \emph{Variable $s=1/t$}, for $t$ between $10.97$ and $1699$, with the formulas of Section \ref{sec:inf}.
+\end{itemize}
+Table \ref{tab} in Section \ref{sec:proof} lists the ranges. The rest of the paper treats the four intervals $0<t\le10^{-4}$, $0<\pm(t-1)\le2\cdot10^{-4}$ and $t\geq1/(6\cdot10^{-4})$.
+
+\section{The limit \texorpdfstring{$t\to1$}{t to 1}}\label{sec:one}
+
+\subsection{Scaled variables}
+Let $t=1+\eps$, so that $U_l=I+\eps E_l$ with $E_l=e_l\otimes e_l$. We write quaternions as $y=(y_0,\eps a)$ with $a\in\R^3$ and put
+\[
+W=|y|^2=y_0^2+\eps^2|a|^2,\qquad B=2y_0[a]_\times+2\eps(a\otimes a-|a|^2I).
+\]
+Then $P(y)=WI+\eps B$. For $X=R(y)U_l$ define $X'$ by $X=I+\eps X'$. Direct computation gives
+\begin{equation}\label{scaled}
+\begin{aligned}
+W X'&=B+(WI+\eps B)E_l,\\
+W\cof X'&=4\,a\otimes a+B-\bigl(BE_l-(BE_l)^{\T}\bigr)-B_{ll}I .
+\end{aligned}
+\end{equation}
+The right-hand sides are quadratic forms in $(y_0,a)$ with polynomial coefficients in $\eps$. We denote them by $\hat X_l$ and $\hat C_l$. They satisfy
+\begin{equation}\label{trace}
+\tfrac1\eps(\tr\hat X_l-W)+\tr\hat C_l=-4\eps a_l^2 .
+\end{equation}
+
+\begin{lemma}\label{lem:scaledE}
+Let $\eps\neq0$, $t=1+\eps>0$, and $\sum_l\tr Z_l=1$. Write $M=I+\eps M'$, and let $\sum$ denote the sum over the vectors $y=(y_0,\eps a)$ in the decomposition of the $Z_l$, each with its own index $l$. Then \eqref{E} is equivalent to
+\begin{equation}\label{Escaled}
+\cof M'=\sum\hat C_l,\qquad \det M'=4\sum a_l^2,\qquad \sum W=1,\qquad\text{where } M'=\sum\hat X_l .
+\end{equation}
+\end{lemma}
+\begin{proof}
+We have $\cof(I+\eps X')=I+\eps\bigl((\tr X')I-X'^{\T}\bigr)+\eps^2\cof X'$. The terms of order $0$ and $1$ are affine in $X'$, so the cofactor relation for $M$ is equivalent to the one for $M'$. Given this relation, \eqref{trace} yields $\tr M'=1-\eps\tr\cof M'-4\eps^2\sum a_l^2$. Hence
+\[
+\det M=1+\eps\tr M'+\eps^2\tr\cof M'+\eps^3\det M'=1+\eps+\eps^3\Bigl(\det M'-4\sum a_l^2\Bigr).\qedhere
+\]
+\end{proof}
+
+For $\eps\ne0$ polyaffine functions of $X$ are the same as polyaffine functions of $X'$. Multiplied by $W$ and restricted to the wells, they are spanned by the $19$ triples of forms $W$, $(\hat X_l)_{ab}$, $(\hat C_l)_{ab}$. At $\eps=0$ these are linearly dependent, but the space has a limit. Indeed the $19$ triples
+\begin{equation}\label{basis}
+\begin{gathered}
+W,\quad(\hat X_l)_{11},\quad(\hat X_l)_{22},\quad(\hat X_l)_{ab}\ (a<b),\quad\tfrac1\eps\bigl((\hat X_l)_{ab}+(\hat X_l)_{ba}\bigr)\ (a<b),\\
+\tfrac1\eps(\tr\hat X_l-W),\quad(\hat C_l)_{ab}\ ((a,b)\neq(3,3)),\quad a_l^2
+\end{gathered}
+\end{equation}
+are polynomial in $\eps$, span the same space for $\eps\neq0$ by \eqref{trace}, and are linearly independent also at $\eps=0$. The last statement is an exact computation of the rank of a matrix with integer entries. We use this space for all $\eps$ near $0$. (The program computes another basis of the same family of spaces. The limit space does not depend on the basis, as long as the basis stays independent at $\eps=0$.) Condition (C3) is scaled by $\cof(A-Y)=\eps^2\cof(A'-Y')$, and for (C4) we use
+\[
+|Me_i|^2-1=\eps\bigl(2M'_{ii}+\eps|M'e_i|^2\bigr),\qquad t^2-|Me_i|^2=\eps\bigl(2+\eps-2M'_{ii}-\eps|M'e_i|^2\bigr).
+\]
+In these variables boxes can be verified as in Section \ref{sec:int}. The subspaces $L_l$ now refer to the coordinates $(y_0,a)$.
+
+\subsection{Degeneration at \texorpdfstring{$\eps=0$}{epsilon=0}}
+At $\eps=0$ the forms $G_l$ have larger kernels, and (C2) fails. We therefore need the first order in $\eps$.
+
+\begin{lemma}\label{rankone}
+Let $\eps=0$. Suppose that $L_i=\R y_i$ with $y_{i,0}\neq0$, that $L_j,L_k$ are not contained in $\{y_0=0\}$, and that the directions $d_j,d_k\in\R^3$ in which they meet $\{y_0=0\}$ are linearly independent. Suppose that the $18$ equations of Lemma \ref{dual}, formed with the functions \eqref{basis}, determine $(G_1,G_2,G_3)$ up to a factor. Then each $G_l$ has rank one, and $G_l$ vanishes on $L_l$.
+\end{lemma}
+\begin{proof}
+At $\eps=0$ the terms quadratic in $a$ of all functions in \eqref{basis} except $a_l^2$ are the same for the three wells, by \eqref{scaled}. These $18$ functions are linearly independent. The triples of quadratic forms in $(y_0,a)$ whose terms quadratic in $a$ agree form a space of dimension $6+3\cdot3+3=18$. So the $18$ functions span this space.
+
+Put $n=d_j\times d_k\ne0$. Since $L_l\not\subset\{y_0=0\}$ and $n$ is orthogonal to $d_j$ and $d_k$, there are $c_l\in\R$ with $n\cdot a=c_ly_0$ on $L_l$ for $l=1,2,3$. The triple $(n\cdot a-c_ly_0)^2$ belongs to the space above and satisfies the $18$ equations. By uniqueness it is a multiple of $(G_1,G_2,G_3)$.
+\end{proof}
+
+Consider now a branch of solutions $v(\eps)$ of \eqref{Escaled} for $\eps$ in an interval $[0,\eps_1]$ or $[-\eps_1,0]$, with the corresponding $G_l$, normalised by fixing one coefficient. Choose $V_l$ as in Lemma \ref{dual}, with first basis vector $b$ such that $-G_l(b,b)>0$ on the whole interval. Let $S_l(\eps)$ be the Schur complement of this entry in the matrix of $-G_l$ on $V_l$. It is a $2\times2$ matrix for $l=i$ and a number for $l=j,k$. By Lemma \ref{rankone}, $S_l(0)=0$. Let $\varsigma=1$ for the interval $[0,\eps_1]$ and $\varsigma=-1$ for $[-\eps_1,0]$. If
+\begin{equation}\label{schur}
+\varsigma\,S_l'(\eps)\ \text{ is positive definite on the whole interval, including $\eps=0$,}
+\end{equation}
+then $S_l(\eps)=\int_0^\eps S_l'$ is positive definite for $\eps\ne0$, because it is the integral of $\varsigma S_l'$ over the interval between $0$ and $\eps$ and the positive definite matrices form a convex cone. So $-G_l$ is positive definite on $V_l$, and (C2) holds for $\eps\ne0$ in the interval.
+
+\begin{proposition}\label{prop:one}
+For $0<|t-1|\le2\cdot10^{-4}$ there is a matrix in $K^{\pc}\setminus K^{\qc}$.
+\end{proposition}
+\begin{proof}
+For each sign of $\eps$ the program verifies on one box $0\le\pm\eps\leq2\cdot10^{-4}$: the hypotheses of Lemma \ref{kraw} for \eqref{Escaled}; the invertibility of the $18\times18$ matrix; the hypotheses of Lemma \ref{rankone} at $\eps=0$; the inequality $-G_l(b,b)>0$ on the whole interval; the condition \eqref{schur}, with derivatives of the solution branch and of the coefficients of $f$ enclosed over the box; the scaled form of (C3), which is not degenerate at $\eps=0$; and that $2M'_{ii}+\eps|M'e_i|^2$ and $2+\eps-2M'_{ii}-\eps|M'e_i|^2$ do not vanish.
+\end{proof}
+
+\section{The limits \texorpdfstring{$t\to0$}{t to 0} and \texorpdfstring{$t\to\infty$}{t to infinity}}\label{sec:ends}
+
+\subsection{One system for both limits}
+For $s\geq0$ let $D_l(s)=I+(s-1)e_l\otimes e_l$, so that $\cof D_l(s)=sI+(1-s)e_l\otimes e_l$. Consider
+\begin{equation}\label{Es}
+\cof N=\hat N,\quad\det N=s,\quad\sum_l\tr Z_l=1,\qquad N=\sum_lP(Z_l)D_l(s),\quad \hat N=\sum_lP(Z_l)\cof D_l(s).
+\end{equation}
+For $s=t$ this is \eqref{E} with $M=N$. For $s=1/t$ we have $U_l=t\cof D_l(s)$ and $\cof U_l=tD_l(s)$, and \eqref{Es} implies that $M=t\hat N$ solves \eqref{E}. Indeed, $\cof\hat N=\cof\cof N=(\det N)N=sN$, so $\cof M=t^2sN=tN$ and $\det M=t^3s^2=t$. The functions $1,X,\cof X$ span the same space in both cases. So (C1) and (C2) lead to the same conditions for small $t$ and for large $t$. In the examples used below they are not degenerate at $s=0$ and are verified on boxes containing $s=0$. Only (C3) degenerates.
+
+\begin{lemma}\label{struct}
+Let $s=0$, let \eqref{Es} hold with $Z_i=y_iy_i^{\T}\neq0$ and $Z_j,Z_k$ of rank two with ranges $L_j,L_k$, and put $x=R(y_i)e_i$. Let $n^j,n^k$ and $n'^j,n'^k$ be the unit vectors with $Rn^l=n'^l$ for $R\in R(L_l)$. Assume that $n^j_k\neq0$ and $n^k_k\neq0$. Then
+\begin{enumerate}[label=(\alph*)]
+\item $n^j\perp e_j$ and $n'^j\perp x$;
+\item $n^k=\pm e_k$, and there is $\sigma\in\{1,-1\}$ with $Re_k=\sigma x$ for all $R\in R(L_k)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $P^l=P(Z_l)$. Since $D_l(0)e_l=0$ and $\cof D_l(0)=e_l\otimes e_l$, we have $\hat Ne_l=P^le_l$ for each $l$ and
+\[
+Ne_i=(P^j+P^k)e_i,\qquad Ne_j=(P^i+P^k)e_j,\qquad Ne_k=(P^i+P^j)e_k .
+\]
+Now $\hat Ne_i=|y_i|^2x\ne0$ and $\hat N=\cof N$ with $\det N=0$. So $N$ has rank two, $N^{\T}x=0$, and all columns of $\cof N$ are parallel to $x$. Thus $P^je_j=\beta x$ and $P^ke_k=\alpha x$ with $\alpha,\beta\in\R$. Since $x\cdot P^ie_j=x\cdot P^ie_k=0$, the equation $N^{\T}x=0$ gives $x\cdot P^ke_j=0$, $x\cdot P^je_k=0$ and $x\cdot P^je_i=-x\cdot P^ke_i=:-\gamma$. In components $(i,j,k)$ this reads
+\begin{equation}\label{Px}
+(P^j)^{\T}x=(-\gamma,\beta,0),\qquad (P^k)^{\T}x=(\gamma,0,\alpha).
+\end{equation}
+
+The matrix $P^l$, $l=j,k$, is an integral over the circle $R(L_l)$ with total mass $m=\tr Z_l$. All rotations in the circle send $n^l$ to $n'^l$, and they differ by rotations about $n'^l$. So $P^l$ maps $n^l$ to $mn'^l$, and it maps the plane orthogonal to $n^l$ to the plane orthogonal to $n'^l$ by $m\rho$ times an isometry, with $0\leq\rho<1$ because $Z_l$ has rank two. Hence
+\begin{equation}\label{PP}
+(P^l)^{\T}P^l=m^2\bigl((1-\rho^2)\,n^l\otimes n^l+\rho^2I\bigr).
+\end{equation}
+Apply this to $e_j$ for $l=j$. By \eqref{Px}, $(P^j)^{\T}P^je_j=\beta(-\gamma,\beta,0)$. The component $k$ gives $n^j_jn^j_k=0$, so $n^j_j=0$. The component $i$ then gives $\beta\gamma=0$. If $\beta=0$, the component $j$ gives $\rho=0$, so $P^j=m\,n'^j\otimes n^j$; then $0=x\cdot P^je_k=m\,(x\cdot n'^j)\,n^j_k$ shows that $x\perp n'^j$, and $\gamma=-x\cdot P^je_i=0$. So $\gamma=0$ in all cases. Moreover $m\,x\cdot n'^j=x\cdot P^jn^j=(0,\beta,0)\cdot n^j=0$. This is (a). For $l=k$ we get $(P^k)^{\T}P^ke_k=\alpha(\gamma,0,\alpha)=(0,0,\alpha^2)$, so $n^k_kn^k_i=n^k_kn^k_j=0$ and $n^k=\pm e_k$. In particular $|\alpha|=|P^kn^k|=m>0$. Then $Re_k=\pm n'^k$ is constant on $R(L_k)$, and it is parallel to $x$ since $P^ke_k$ is. This is (b).
+\end{proof}
+
+We write $a_l=R(y_i)e_l$ for the columns of $R(y_i)$, so that $x=a_i$, and $y_l=Re_l$ for the columns of a rotation $R$ in $R(L_j)$ or $R(L_k)$. There should be no confusion with the quaternion $y_i$ in the definition of $L_i$.
+
+\subsection{The limit \texorpdfstring{$t\to0$}{t to 0}}\label{sec:zero}
+Let $s=t$. For fixed $p,q$ with $q_j=0$ let $h(t;\cdot)$ be the quadratic forms $|y|^2\,p\cdot\cof(A-R(y)U_l)\,q$ on $L_j$ and on $L_k$. On $L_j$ the form will be positive definite up to $t=0$. On $L_k$ it is not.
+
+\begin{lemma}\label{lem:zero}
+In the situation of Lemma \ref{struct}, let $q_j=0$. At $t=0$ one has for $R\in R(L_k)$
+\[
+p\cdot\cof(A-RU_k)\,q=(p\cdot x)(q_i+\sigma q_k)(1+\sigma\,y_i\cdot a_k).
+\]
+\end{lemma}
+\begin{proof}
+Let $\tau=\pm1$ be the sign of the permutation $(i,j,k)$. At $t=0$ the columns $i,j,k$ of $B=A-RU_k$ are $-y_i$, $a_j-y_j$, $a_k$. They are orthogonal to $x$ since $y_k=\sigma x$. So $\cof B=x\otimes w$ with
+\[
+w_i=\tau x\cdot\bigl((a_j-y_j)\times a_k\bigr),\qquad w_k=-\tau x\cdot\bigl(y_i\times(a_j-y_j)\bigr).
+\]
+We have $a_j\times a_k=\tau x$, $a_j=\tau a_k\times x$, $y_j=\tau y_k\times y_i=\tau\sigma\,x\times y_i$ and $y_i\times y_j=\tau y_k=\tau\sigma x$. For $u,z\perp x$ one has $x\cdot((x\times u)\times z)=-u\cdot z$ and $x\cdot(u\times(z\times x))=-u\cdot z$. Hence $w_i=1+\sigma y_i\cdot a_k$ and $w_k=\sigma+y_i\cdot a_k=\sigma w_i$.
+\end{proof}
+
+As $R$ runs through the circle, $y_i$ runs through the unit circle orthogonal to $x$. So, if $(p\cdot x)(q_i+\sigma q_k)>0$, the form $h(0;\cdot)$ on $L_k$ is positive semidefinite with a kernel of dimension one, spanned by the quaternion $z^0$ of the rotation with $y_i=-\sigma a_k$. Let $u(t),w(t)$ be the basis of $L_k$ given by the solution branch and write $z^0=\lambda u(0)+\mu w(0)$. The rotations $R$ with $y_i=\pm a_k$ and $y_k=\pm x$ that come into question are those of the two quaternions $w_A(1\pm e_j)/\sqrt2$ (quaternion product), where $w_A$ is the unit quaternion with $R(w_A)=R(y_i)$, that is, the normalised quaternion $y_i$ that spans $L_i$. They send $e_k$ to $x$ and to $-x$, so by Lemma \ref{struct}(b) exactly one of them lies in $L_k(0)$, and this one is $z^0$. The program proves for one sign that the quaternion does not lie in $L_k(0)$, and uses the other. With the constants $\lambda,\mu$ put $z(t)=\lambda u(t)+\mu w(t)$ and $o(t)=-\mu u(t)+\lambda w(t)$, and let $h_{zz},h_{zo},h_{oo}$ be the entries of $h(t;\cdot)$ in this basis. Then $h_{zz}(0)=h_{zo}(0)=0$. If on an interval $[0,t_1]$
+\begin{equation}\label{zero}
+h_{oo}>0\quad\text{and}\quad h_{oo}\,H_{zz}-t\,H_{zo}^2>0\quad\text{for all values }H_{zz},H_{zo}\text{ in the ranges of }h_{zz}',h_{zo}',
+\end{equation}
+then, since $h_{zz}(t)=tH_{zz}$ and $h_{zo}(t)=tH_{zo}$ with such values, $h(t;\cdot)$ is positive definite for $0<t\leq t_1$.
+
+\begin{proposition}\label{prop:zero}
+For $0<t\le10^{-4}$ there is a matrix in $K^{\pc}\setminus K^{\qc}$.
+\end{proposition}
+\begin{proof}
+The program verifies on one box $0\le t\le10^{-4}$: Lemma \ref{kraw} for \eqref{Es}; Lemma \ref{dual} with definiteness on $V_l$; the assumptions of Lemma \ref{struct} at $t=0$; the positive definiteness of $h$ on $L_j$; the condition \eqref{zero} on $L_k$, with derivatives along the solution branch; and (C4).
+\end{proof}
+
+\subsection{The limit \texorpdfstring{$t\to\infty$}{t to infinity}}\label{sec:inf}
+Let $s=1/t$. Then $sU_l=\cof D_l(s)$. With $\hat A=R(y_i)\cof D_i(s)$ and $\hat Y=R\cof D_l(s)$ we have $\cof(A-Y)=t^2\cof(\hat A-\hat Y)$, so (C3) can be tested with $\hat A-\hat Y$. For the boxes with $t\le1699$ it is convenient to take $q$ as a multiple of $e_i+s(\kappa_je_j+\kappa_ke_k)$ and to divide by $s$. In the limit we use data with $(i,j,k)=(3,1,2)$, which is an even permutation, and take
+\begin{equation}\label{pq}
+p(s)=x(s)+s\,b+s^2e,\qquad q=e_i+\kappa_je_j+\kappa_ke_k,
+\end{equation}
+with constant vectors $b,e$ and constants $\kappa_j,\kappa_k$. Here $x(s)=R(y_i(s))e_i$ depends on $s$ through the solution branch. Let $h(s;\cdot)$ be the forms $|y|^2\,p\cdot\cof(\hat A-\hat Y)q$ on $L_j(s)$ and $L_k(s)$. They are polynomials in $s$ with coefficients that depend on the branch, $h=\sum_{m\ge0}h_ms^m$.
+
+\begin{lemma}\label{lem:inf}
+Let $(i,j,k)$ be an even permutation. One has $h_0=0$ for all $s$. In the situation of Lemma \ref{struct}, $h_1=0$ at $s=0$ on $L_k$. If moreover $\kappa_k\,n'^j\cdot d_0\ne0$ for a vector $d_0$, then for every $b_0\in\R^3$ there is exactly one $\lambda\in\R$ such that with $b=b_0+\lambda d_0$ also $h_1=0$ at $s=0$ on $L_j$.
+\end{lemma}
+\begin{proof}
+For $R\in R(L_j)$ the columns $i,j,k$ of $\hat A-\hat Y$ are $x-sy_i$, $sa_j-y_j$, $s(a_k-y_k)$. The columns of the cofactor matrix are the cross products of these in cyclic order. The terms of order $0$ are $0,0,-x\times y_j$, and their products with $x$ vanish. The terms of order $1$ in $h/|y|^2$ are
+\begin{equation}\label{h1j}
+-x\cdot\bigl(y_j\times(a_k-y_k)\bigr)+\kappa_k\bigl(x\cdot y_k-b\cdot(x\times y_j)\bigr).
+\end{equation}
+For $R\in R(L_k)$ the columns are $x-sy_i$, $s(a_j-y_j)$, $sa_k-y_k$. In the same way the terms of order $0$ vanish and those of order $1$ are
+\begin{equation}\label{h1k}
+-x\cdot\bigl((a_j-y_j)\times y_k\bigr)+\kappa_j\bigl(x\cdot y_j-b\cdot(y_k\times x)\bigr).
+\end{equation}
+Let $s=0$. On $R(L_k)$ we have $y_k=\sigma x$, and every term in \eqref{h1k} is zero. On $R(L_j)$, Lemma \ref{struct}(a) gives $n^j\perp e_j$ and $n'^j\perp x$. So $y_j$ runs through the unit circle orthogonal to $n'=n'^j$, which contains $x$. Write $y_j=\cos\theta\,x+\sin\theta\,u$ with $u=n'\times x$. Since $n^j$ is orthogonal to $e_j$, the vectors $e_i$ and $e_k$ are combinations of $n^j$ and $n^j\times e_j$. So $y_i$ and $y_k$ are combinations of $n'$ and $n'\times y_j=\cos\theta\,u-\sin\theta\,x$ with constant coefficients, and $x\cdot y_i$, $x\cdot y_k$ are multiples of $\sin\theta$. Finally $x\cdot(y_j\times y_k)=x\cdot y_i$, $x\cdot(y_j\times a_k)=\sin\theta\,x\cdot(u\times a_k)$ and $b\cdot(x\times y_j)=\sin\theta\,b\cdot n'$. Hence \eqref{h1j} equals $\sin\theta$ times a constant, and this constant is affine in $b$ with linear part $-\kappa_kb\cdot n'$.
+\end{proof}
+
+Let $b$ be chosen as in the lemma. Then $g(s)=h(s;\cdot)/s=\sum_{m\geq1}h_ms^{m-1}$, written as a pair of $2\times2$ matrices in the bases given by the branch, satisfies $g(0)=0$. If $g'$ is positive definite on $[0,s_1]$, then $g(s)=\int_0^sg'$ is positive definite for $0<s\le s_1$, and so is $h$.
+
+\begin{proposition}\label{prop:inf}
+For $t\geq1/(6\cdot10^{-4})$ there is a matrix in $K^{\pc}\setminus K^{\qc}$.
+\end{proposition}
+\begin{proof}
+The interval $[0,6\cdot10^{-4}]$ of $s$ is divided into $60$ intervals of length $10^{-5}$. The nine prescribed components of $v$ are the same affine functions of $s$ on the whole interval. On each piece the program verifies Lemma \ref{kraw} for \eqref{Es}, Lemma \ref{dual} with definiteness on $V_l$, condition (C4) in the form $|\hat Ne_i|\neq1,s$, and that $g'$ is positive definite on both circles. The solutions on neighbouring pieces belong to the same branch: at each common endpoint the program computes a much smaller enclosure of a solution and checks that it is contained in the uniqueness regions $B(s)$ of both pieces. So $g$ is continuous and piecewise $C^1$ on the whole interval. The assumptions of Lemmas \ref{struct} and \ref{lem:inf} are verified at $s=0$. By Lemma \ref{lem:inf} the form $h_1$ at $s=0$ on $L_j$ is a fixed quadratic form multiplied by an affine function of $\lambda$. The program therefore obtains $\lambda$ from a single entry of the matrix of $h_1$, for which the coefficient of $\lambda$ is shown to be nonzero. The enclosure of $\lambda$ contains one fixed number, which is the same on all pieces. Proposition \ref{crit} applies for $0<s\le6\cdot10^{-4}$.
+\end{proof}
+
+\section{Proof of Theorem \ref{main}}\label{sec:proof}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{llr}
+\toprule
+range of $t$ & method & number of intervals\\
+\midrule
+$(0,\,10^{-4}]$ & Proposition \ref{prop:zero} & 1\\
+$[10^{-4},\,0.0500]$ & Section \ref{sec:int}, variable $t$ & 152\\
+$[0.0499,\,0.8523]$ & Section \ref{sec:int}, variable $t$ & 10143\\
+$[0.8523,\,1-2\cdot10^{-4}]$ & Section \ref{sec:int}, variable $\eps=t-1$ & 1488\\
+$[1-2\cdot10^{-4},\,1)$ and $(1,\,1+2\cdot10^{-4}]$ & Proposition \ref{prop:one} & 2\\
+$[1+2\cdot10^{-4},\,1.1795]$ & Section \ref{sec:int}, variable $\eps=t-1$ & 1745\\
+$[1.1795,\,10.98]$ & Section \ref{sec:int}, variable $t$ & 11095\\
+$[10.97,\,1699]$ & Section \ref{sec:int}, variable $s=1/t$ & 452\\
+$[1/(6\cdot10^{-4}),\,\infty)$ & Proposition \ref{prop:inf} & 60\\
+\bottomrule
+\end{tabular}
+\caption{The intervals. The end points are rounded in the table. The intervals in the program overlap, and this is checked in exact arithmetic.}\label{tab}
+\end{table}
+
+\begin{proof}[Proof of Theorem \ref{main}]
+By scaling we may take $\eta_1=1$ and $\eta_3=t\neq1$. The inclusion $K^{\qc}\subset K^{\pc}$ is standard. The rows of Table \ref{tab} that refer to Section \ref{sec:int} contain $25075$ boxes in total. For each of them the program verifies the hypotheses of Lemmas \ref{kraw} and \ref{dual} and conditions (C3), (C4) for all $t$ in the interval of the box. So Proposition \ref{crit} applies to all these $t$. A comparison of the end points in rational arithmetic shows that the intervals cover $[10^{-4},1-2\cdot10^{-4}]$ and $[1+2\cdot10^{-4},1/(5.9\cdot10^{-4})]$. The remaining values of $t$ are covered by Propositions \ref{prop:one}, \ref{prop:zero} and \ref{prop:inf}.
+\end{proof}
+
+\section{Verification}\label{sec:ver}
+
+\subsection{Programs}
+The programs are written in Python and use the ball arithmetic of Arb \cite{Arb} through python-flint 0.9.0, with a precision of 100 bits. The input data are floating-point numbers, which the programs round to nearby dyadic rationals; no property of them is assumed. All bounds that enter the proof, including the comparisons in Lemma \ref{kraw}, are computed in ball arithmetic. The proof relies on the correctness of these programs and of Arb. The full verification takes about four minutes of computing time on one processor core. The files are:
+\begin{itemize}
+\item \texttt{verify\_all.py}: runs everything and checks the covering;
+\item \texttt{cert.py}, \texttt{certi.py}, \texttt{endcert.py}: Section \ref{sec:int} in the variables $t$ and $s$;
+\item \texttt{sc.py}, \texttt{sccert.py}, \texttt{sc0.py}: Section \ref{sec:one}. The program finds a basis of the limit space by exact rational elimination; \texttt{basis\_check.py} checks \eqref{scaled}, \eqref{trace} and the independence of \eqref{basis} symbolically;
+\item \texttt{sm0.py}, \texttt{big0.py}, \texttt{big2.py}, \texttt{chain.py}: Sections \ref{sec:zero} and \ref{sec:inf};
+\item \texttt{boxes.jsonl}, \texttt{special.json}: the data.
+\end{itemize}
+The programs (folder \texttt{certificate}), the second program described below and the Lean files are available at \url{https://github.com/ssong26/Cubic_Tetragonal_Hulls}. As a control, the verification was run with $p$ replaced by $-p$ (for $t\to0$) and with $e$ replaced by $-e$ (for $t\to\infty$). It then fails, as it should.
+
+\subsection{A second program}
+A second program was written separately and does not call the first. It uses its own midpoint--radius arithmetic in double precision, in which every radius is enlarged to cover rounding errors, a different form of (C1) for the boxes in the variable $t$, and other sets of $18$ equations for $f$. It takes from the first program only the data (approximate solutions, vectors $p,q$ and discrete choices). It verified all $25075$ intervals, about two thirds of them after one bisection, and the four remaining ranges.
+
+\subsection{Verification in Lean}\label{sec:lean}
+Theorem \ref{main} and Corollaries \ref{cor:M} and \ref{cor:four} were also proved with the proof assistant Lean 4 (version 4.37.1) and its library Mathlib (version 4.37.1), under one external hypothesis. This hypothesis is the zero--one law \cite[Theorem 1.3]{AF} for homogeneous gradient Young measures on $\R^{2\times2}$ with compact support; it is not proved in Lean. Homogeneous gradient Young measures are defined there by Jensen's inequality for all quasiconvex functions, so the theorem of Kinderlehrer and Pedregal enters through the definition and through the external hypothesis. The other parts are proved, namely:
+\begin{itemize}
+\item Proposition \ref{crit}, the inclusion $K^{\qc}\subset K^{\pc}$ and the scaling to $\eta_1=1$;
+\item the existence of the data in Proposition \ref{crit} for every $t\neq1$. The Lean proof does not use the programs of this paper. It has its own data and evaluates its own enclosures (Taylor polynomials of degree four in the parameter of the interval, with integer coefficients and rounding errors) in the kernel of Lean. There are $191$ intervals for $0.0019<t\le100.5$ away from $t=1$, $13$ intervals in the variable $\eps=t-1$ for $0.8521\le t\le1.1805$, which contain the limit $\eps\to0$, and one interval at each of the ends $t\to0$ and $t\to\infty$;
+\item as separate statements, Remark \ref{rem:C4}, the formulas \eqref{scaled} and \eqref{trace}, and Lemmas \ref{dual}, \ref{lem:scaledE}, \ref{rankone}, \ref{struct} and \ref{lem:zero}. In Lemma \ref{dual} the elementary statement on the $18\times18$ matrix is not included. Of Lemma \ref{lem:inf} only what is needed for the permutation $(3,1,2)$ is proved.
+\end{itemize}
+The proofs contain no gaps (\texttt{sorry}) and use only the three standard axioms of Lean; the evaluation does not rely on compiled code. Theorem \ref{main} and Corollary \ref{cor:four} with all their dependencies were also accepted by a second proof checker, nanoda. At the ends the argument differs slightly from the text: solution branches are written as $v_0+t\,w(t)$ with an exact solution $v_0$ at the end point, and near $t=1$ the factor $\eps$ is divided out of the Schur complements, so that $\eps=0$ may lie in the interval. Not formalised are the zero--one law, the theorem of Kinderlehrer and Pedregal, the characterisation of $K^{\qc}$ as the set of centres of mass, the inclusions $K^{\lc}\subset K^{\rc}\subset K^{\qc}$ and their consequence for the lamination convex and rank-one convex hulls, and the Python programs described above. The formalisation was written by the same AI system as the paper and follows the same idea, so it is a check of this proof and not an independent proof.
+
+\section*{Human and AI contributions}
+The author chose the problem and the direction of the work. The mathematics was found by an AI system, Claude Opus 5.6 (Anthropic), which also wrote the programs and the Lean code, searched the literature and drafted the manuscript. The proof was reviewed by the same model in a separate session, which wrote the second program and simplified the argument for $t\to\infty$. The review found one error in a program that affected the proof, for $t\to0$: two checks had been made for two slightly different solution branches. This has been corrected and reviewed again. The manuscript, without the name of the author, and the programs were then given to a second AI system, GPT-6 (OpenAI, in Codex), with the task of refuting the result. It reported no error in the theorem and verified the conditions of Proposition \ref{crit} with its own program at eight values of $\eta_3/\eta_1$. It did not check the cited literature against the originals. It pointed out places where the proof was not complete as written and weaknesses in the programs (a rounding bound that was not valid for extremely small numbers, an ambiguous choice of sign for $t\to0$, and failures that were not reported by the exit status). It also observed Remark \ref{rem:C4} and that one hypothesis of Lemma \ref{struct} was not needed. These points were checked and corrected, and the full verification was repeated. In a separate session GPT-6 compared the Lean statements of Theorem \ref{main} and Corollary \ref{cor:four} with their mathematical formulation, starting from its own version of the definitions. It found them faithful and found no additional hypotheses; for lack of memory it did not compile the complete library. Finally the manuscript was given to Gemini Neon (Google). The name of the author, the programs, and the sections on the second program and on Lean had been removed. It rederived the steps of the proof and compared the citations with four of the sources. It found no error in Theorem \ref{main}, taking the results of the computations as given. It pointed out that Lemma \ref{lem:inf} needs an even permutation, that the hypotheses of the zero--one law had not been checked explicitly, and that the functions defining $K^*$ do not take the same values on the three wells unless $\eta_1=1$; the text was corrected accordingly. The author read the paper and the document that compares the Lean statements with the text, with the assistance of GPT-6.2 Sol Instant (OpenAI), and checked the claims, the overall logic of the proof and the general approach. The author did not check the details of the proofs and computations, the programs or the Lean code. The paper has not been peer reviewed. The author takes responsibility for the content.
+
+\begin{thebibliography}{99}
+\bibitem{AF} K. Astala, D. Faraco, Quasiregular mappings and Young measures, Proc. Roy. Soc. Edinburgh Sect. A 132 (2002), 1045--1056. \href{https://doi.org/10.1017/S0308210502000513}{doi:10.1017/S0308210502000513}.
+\bibitem{Ball2002} J. M. Ball, Some open problems in elasticity, in: P. Newton, P. Holmes, A. Weinstein (eds.), Geometry, Mechanics, and Dynamics, Springer, New York, 2002, 3--59. \href{https://doi.org/10.1007/0-387-21791-6_1}{doi:10.1007/0-387-21791-6\_1}.
+\bibitem{BG} J. M. Ball, M. Galanopoulou, Compatibility of martensitic microstructures in polycrystals, J. Elasticity 158 (2026), 60. \href{https://doi.org/10.1007/s10659-026-10238-9}{doi:10.1007/s10659-026-10238-9}, \href{https://arxiv.org/abs/2607.12572}{arXiv:2607.12572}.
+\bibitem{Dolzmann} G. Dolzmann, Variational Methods for Crystalline Microstructure -- Analysis and Computation, Lecture Notes in Mathematics 1803, Springer, Berlin, 2003. \href{https://doi.org/10.1007/b10191}{doi:10.1007/b10191}.
+\bibitem{DK} G. Dolzmann, B. Kirchheim, Liquid-like behavior of shape memory alloys, C. R. Acad. Sci. Paris, Ser. I 336 (2003), 441--446. \href{https://doi.org/10.1016/S1631-073X(03)00082-7}{doi:10.1016/S1631-073X(03)00082-7}.
+\bibitem{DKMS} G. Dolzmann, B. Kirchheim, S. M\"uller, V. \v{S}ver\'ak, The two-well problem in three dimensions, Calc. Var. Partial Differential Equations 10 (2000), 21--40. \href{https://doi.org/10.1007/PL00013455}{doi:10.1007/PL00013455}.
+\bibitem{Friesecke} G. Friesecke, Quasiconvex hulls and recoverable strains in shape-memory alloys, abstract of a talk at the TMR conference Phase Transitions in Crystalline Solids, Max Planck Institute for Mathematics in the Sciences, Leipzig, 29 April 2000. \href{https://www.mis.mpg.de/events/event/quasiconvex-hulls-and-recoverable-strains-in-shape-memory-alloys}{Web page}.
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, IEEE Trans. Comput. 66 (2017), 1281--1292. \href{https://doi.org/10.1109/TC.2017.2690633}{doi:10.1109/TC.2017.2690633}.
+\bibitem{Muehlemann} A. Muehlemann, Variational models in martensitic phase transformations with applications to steels, DPhil thesis, University of Oxford, 2016. \href{https://doi.org/10.5287/ora-xreyqb72x}{doi:10.5287/ora-xreyqb72x}.
+\bibitem{Peigney} M. Peigney, On the energy-minimizing strains in martensitic microstructures -- Part 1: Geometrically nonlinear theory, J. Mech. Phys. Solids 61 (2013), 1489--1510. \href{https://doi.org/10.1016/j.jmps.2012.12.009}{doi:10.1016/j.jmps.2012.12.009}.
+\end{thebibliography}
+\end{document}

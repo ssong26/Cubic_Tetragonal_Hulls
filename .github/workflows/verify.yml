@@ -1,0 +1,52 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Programs of the paper
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt
+      - run: sh run_checks.sh second
+
+  lean:
+    name: Lean
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build and print the axioms
+        run: |
+          set -euo pipefail
+          sh build.sh 2>&1 | tee "$RUNNER_TEMP/build.log"
+          if grep -qE "sorryAx|declaration uses .sorry." "$RUNNER_TEMP/build.log"; then exit 1; fi
+      - name: Check the axioms
+        run: |
+          set -euo pipefail
+          n=$(grep -c '^#print axioms' Check.lean)
+          k=$(tr -d '\n' < "$RUNNER_TEMP/build.log" | sed 's/  */ /g' | grep -oF 'depends on axioms: [propext, Classical.choice, Quot.sound]' | wc -l)
+          echo "theorems: $n, with exactly the three standard axioms: $k"
+          test "$n" -eq "$k"
+          echo "PASS: only standard axioms" >> "$GITHUB_STEP_SUMMARY"
