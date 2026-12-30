@@ -31,6 +31,12 @@ jobs:
         working-directory: lean
     steps:
       - uses: actions/checkout@v7
+      - name: Free disk space
+        working-directory: .
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h /
       - name: Install elan
         run: |
           set -euo pipefail
@@ -40,6 +46,8 @@ jobs:
       - name: Build and print the axioms
         run: |
           set -euo pipefail
+          (while sleep 60; do echo "[resources] $(date -u +%T) disk free: $(df -h --output=avail / | tail -n 1) memory available: $(free -m | awk '/^Mem/{print $7}') MB"; done) &
+          trap "kill $! || true" EXIT
           sh build.sh 2>&1 | tee "$RUNNER_TEMP/build.log"
           if grep -qE "sorryAx|declaration uses .sorry." "$RUNNER_TEMP/build.log"; then exit 1; fi
       - name: Check the axioms
