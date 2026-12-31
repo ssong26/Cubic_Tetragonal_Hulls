@@ -4,6 +4,8 @@
 
 Siyuan Song. Paper: [`paper/three_well.pdf`](paper/three_well.pdf), source [`paper/three_well.tex`](paper/three_well.tex).
 
+Zenodo record of v1.0.0: [10.5281/zenodo.25839705](https://doi.org/10.5281/zenodo.25839705).
+
 ## Result
 
 Let U₁ = diag(η₃, η₁, η₁), let U₂, U₃ be obtained by permuting the axes, and let K = SO(3)U₁ ∪ SO(3)U₂ ∪ SO(3)U₃ be the three martensitic wells of a cubic-to-tetragonal transformation.
